@@ -1,8 +1,12 @@
 # RealityLens
 
-Review motion in video files and camera feeds. Object detection runs in the browser using YOLO11n and ONNX Runtime Web. Try the six sample clips or import a local video.
+RealityLens detects objects and motion in live camera feeds and recorded videos. YOLO11n runs in your browser with ONNX Runtime Web, so your footage stays on your device.
 
-[Open the live demo](https://realitylens-pocket-61bc.botanicalstoat1024.chatgpt.site/)
+Jump to motion highlights, save annotated snapshots, and compare frames side by side. You can also sync timestamped notes and favorites with Neon Postgres.
+
+[`computer-vision`](https://github.com/topics/computer-vision) [`object-detection`](https://github.com/topics/object-detection) [`motion-detection`](https://github.com/topics/motion-detection) [`video-analysis`](https://github.com/topics/video-analysis) [`yolo11`](https://github.com/topics/yolo11) [`onnxruntime-web`](https://github.com/topics/onnxruntime-web)
+
+[Try the live demo with six sample videos](https://realitylens-pocket-61bc.botanicalstoat1024.chatgpt.site/)
 
 ## Review a video
 

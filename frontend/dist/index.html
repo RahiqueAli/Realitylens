@@ -1,0 +1,141 @@
+<!doctype html><html class="dark" lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RealityLens · Analyze</title><meta name="description" content="Find and compare objects in photos and moving videos, directly in your browser.">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script>try{document.documentElement.classList.toggle('dark',localStorage.rlAppearance!=='light')}catch{}</script></head>
+<body>
+<header><div class="bar">
+<a class="brand" href="#analyze"><img src="logo.svg" alt="">RealityLens</a>
+<nav aria-label="Primary navigation"><a href="#analyze"><i data-i="scan"></i>Analyze</a><a href="#library"><i data-i="grid"></i>Library</a><a href="#compare"><i data-i="split"></i>Compare</a></nav>
+<div class="tools"><button id="sync" hidden><i data-i="cloud"></i><span id="syncText">Cloud sync</span></button><button id="theme" title="Switch theme" aria-label="Switch theme"></button>
+<button id="open" aria-label="Import photos or videos"><i data-i="upload"></i><span>Import</span></button><button class="primary" id="camera" aria-label="Live camera"><i data-i="video"></i><span id="camText">Live camera</span></button></div>
+</div></header>
+<input id="picker" type="file" multiple accept="image/*,video/*" hidden>
+<input type="file" accept="image/*" id="imagePick" hidden>
+<input id="capture" type="file" accept="video/*" capture="environment" hidden>
+<dialog id="choices" aria-labelledby="cameraTitle">
+<h2 id="cameraTitle">Live camera</h2>
+<p>Allow camera access to detect motion on this device. You can also choose a video.</p>
+<button id="watch" class="primary">Try again</button>
+<button id="record">Capture or choose a video</button>
+<p id="cameraError" role="status" hidden></p>
+<form method="dialog"><button>Cancel</button></form>
+</dialog>
+<main>
+<section id="analyze">
+<div class="layout">
+<div id="viewer">
+<div class="topline">
+  <div class="file"><span id="liveFlag" hidden>LIVE</span><span class="badge" id="sample">Sample</span><h1 id="filename"></h1><span id="dims"></span></div>
+  <div class="segments" role="group" aria-label="Media type"><button id="photo"><i data-i="camera"></i>Photo</button><button id="demo"><i data-i="video"></i>Video</button></div>
+</div>
+<div id="stage"><div id="frame"><div id="marks"></div><span id="notice" hidden></span></div></div>
+<div id="transport" hidden><button id="play" aria-label="Play"><i data-i="play"></i><i data-i="pause"></i></button><input type="range" min="0" step="0.01" id="seek" aria-label="Video timeline"><span id="time"></span><select id="speed" title="Playback speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="sound">Unmute</button></div>
+<div class="views segments" role="group" aria-label="Overlay mode"><button id="boxes">Annotated</button><button id="original">Original</button></div>
+<div class="viewerbar">
+ <button id="stop" hidden>Stop camera</button>
+ <button id="flip" title="Switch camera" aria-label="Switch camera" hidden><i data-i="swap"></i></button>
+ <button id="recordLive" hidden>Record</button>
+ <button id="labels" title="Toggle labels" aria-label="Labels"><i data-i="tag"></i><span>Labels</span></button>
+ <button id="moving" hidden>Moving only</button>
+ <button id="snapshot" title="Download current view as PNG" aria-label="Download snapshot"><i data-i="camera"></i><span>Snapshot</span></button>
+ <button id="save" title="Pause to save for comparison" hidden>Save frame</button><button id="retry" hidden>Retry</button>
+ <button id="export" aria-label="Export JSON" title="Export JSON"><i data-i="download"></i><span>Export JSON</span></button>
+ <button id="expand" title="Expand image" aria-label="Expand image"><i data-i="expand"></i></button>
+</div>
+</div>
+<div id="review">
+<div id="pulse" hidden>
+ <div class="line"><h2><i data-i="pulse"></i>Motion activity</h2><small id="pulseText">Waiting for frames</small></div>
+ <div id="signal"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/></linearGradient></defs><path id="pulseArea" fill="url(#fade)"/><path id="pulseLine" class="trace"/></svg>
+ <span id="head" hidden></span><input id="jump" type="range" aria-label="Seek by activity" step=".01" min="0" hidden></div>
+ <div class="line" id="axis"><span id="startTick"></span><span id="endTick"></span></div>
+</div>
+<div id="journal">
+ <div class="line"><div class="segments" role="group" aria-label="Review">
+ <button id="highlights" aria-pressed="true">Highlights</button><button id="notes">Notes <span id="noteCount">0</span></button>
+ </div><button id="addNote" title="Add note at playhead" aria-label="Add note"><i data-i="plus"></i>Note</button></div>
+ <div id="moments"></div>
+</div>
+<p id="liveHint" hidden>Record a clip to review highlights and add notes. Use Snapshot to save the current frame.</p>
+</div>
+<aside aria-label="Detection results">
+<div class="line railhead">
+ <h2>Detections <b id="count"></b></h2>
+ <a id="compareFile" href="#compare"><i data-i="split"></i>Compare files</a>
+ <button id="fold" aria-controls="inspector" aria-expanded="true" aria-label="Toggle detections"><i data-i="down"></i></button>
+</div>
+<div id="inspector">
+ <div class="filter"><label for="range">Min confidence <output id="score"></output></label>
+ <div class="slider">35%<input id="range" type="range" min="35" max="100" value="65">100%</div></div>
+ <div id="results"></div>
+ <p id="status" role="status"></p>
+ <button id="run" class="primary" hidden>Analyze frame</button>
+ <div class="model"><i data-i="chip"></i>YOLO11n · On device <button id="reset" title="Reset filters"><i data-i="reset"></i>Reset</button></div>
+</div>
+</aside>
+</div>
+<div class="line striphead"><h2>Media <b id="total"></b></h2><a href="#library"><i data-i="grid"></i>View library</a></div>
+<div id="strip"></div>
+</section>
+<section id="library" hidden>
+<div class="line title"><h1>Video library</h1><span id="libTotals"></span><button id="clear">Clear imports</button></div>
+<div id="activity" hidden>
+ <div id="previewWrap">
+  <video id="preview" playsinline muted loop preload="metadata"></video>
+  <div class="previewInfo"><button id="previewToggle" aria-label="Play preview"></button><span id="previewTime"></span><button id="analyzeClip"><i data-i="scan"></i>Analyze</button></div>
+ </div>
+ <div class="chartPanel">
+  <div class="chartTitle"><h2><i data-i="pulse"></i>Motion activity</h2><select id="chartSource" aria-label="Preview video"></select></div>
+  <div class="chartDetails"><span>Changed pixels <strong id="currentValue"></strong></span><button id="peak" title="Jump to peak activity"></button></div>
+  <div class="chartWrap">
+   <div class="yticks"><span id="maxTick"></span><span id="midTick"></span><span>0%</span></div>
+   <div class="plot">
+    <svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+     <defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="currentColor" stop-opacity=".4"/><stop offset="100%" stop-color="currentColor" stop-opacity=".025"/></linearGradient></defs>
+     <path id="area" fill="url(#shade)"/><path id="line" class="trace"/>
+    </svg>
+    <span id="peakDot"></span><span id="cursor"></span>
+    <input type="range" id="chartSeek" min="0" value="0" step="0.01" aria-label="Seek video by motion">
+   </div>
+   <div id="ticks"></div>
+  </div>
+  <p id="chartStatus" role="status"></p>
+ </div>
+</div>
+<div class="libtools">
+ <div class="segments" role="group" aria-label="Media filter"><button aria-pressed="true">All</button><button id="photoFilter" hidden>Photos</button><button>Videos</button><button>Starred</button></div>
+ <input type="search" placeholder="Search videos or objects" aria-label="Search media" id="query">
+ <select id="type" aria-label="Source"><option>All sources</option><option>Imports</option><option>Samples</option></select>
+ <button class="primary" id="compareSelected" disabled><i data-i="split"></i>Compare <span id="picked">(0)</span></button>
+</div>
+<p id="summary" role="status"></p><div id="grid"></div></section>
+<section id="compare" hidden>
+<div class="line title"><h1>Compare results</h1><span class="badge" id="samplePair">Sample data</span><button id="swap" aria-label="Swap sides"><i data-i="swap"></i><span>Swap sides</span></button></div>
+<div class="compareTools">
+ <div class="segments" role="group" aria-label="Comparison overlay"><button id="annotatePair" aria-pressed="true">Annotated</button><button id="originalPair" aria-pressed="false">Original</button></div>
+ <label for="pairThreshold">Min confidence <input id="pairThreshold" type="range" min="35" max="100" value="65"><output id="pairScore">65%</output></label>
+</div>
+<div class="segments" id="ab" role="group" aria-label="Visible file"><button aria-pressed="true">File A</button><button aria-pressed="false">File B</button></div>
+<div class="pair">
+ <article><div class="pairHead"><select id="left" aria-label="Image A"></select><span id="countA"></span></div><div id="a"></div></article>
+ <article><div class="pairHead"><select id="right" aria-label="Image B"></select><span id="countB"></span></div><div id="b"></div></article>
+</div>
+<div id="diff"></div></section>
+<footer><i data-i="lock"></i> Media stays on this device. Reloading clears imports. <a href="NOTICE.txt" target="_blank" rel="noopener">Credits</a></footer>
+</main>
+<dialog id="syncDialog" aria-labelledby="syncTitle">
+ <h2 id="syncTitle">Cloud sync</h2>
+ <p id="syncDetails" role="status"></p>
+ <p>Back up notes and stars to the RealityLens database on Neon. Videos, photos and filenames stay on this device.</p>
+ <p>Use this browser and reimport the same files to restore reviews. Clearing site data loses access. Turning sync off keeps the cloud copy.</p>
+ <form method="dialog"><button id="syncErase" type="button" hidden>Delete cloud copy</button><button id="syncStop" type="button" hidden>Turn off</button><button>Close</button><button class="primary" id="syncStart" type="button">Enable sync</button></form>
+</dialog>
+<dialog id="noteDialog" aria-labelledby="noteTitle">
+ <h2 id="noteTitle"></h2>
+ <textarea id="memo" rows="4" maxlength="160" aria-label="Note text" placeholder="What happened here?" autofocus></textarea>
+ <p id="syncNotice">Notes stay in this tab until reload. Export JSON to keep them.</p>
+ <form method="dialog"><button id="deleteNote" value="delete">Delete</button><button>Cancel</button><button id="keepNote" class="primary" value="save">Save note</button></form>
+</dialog>
+<dialog id="confirm"><h2>Clear imported media?</h2><p>This removes imported files and results from this tab. Your original files stay on your device.</p><form method="dialog"><button>Cancel</button><button value="yes" class="primary">Clear imports</button></form></dialog>
+<script src="ort.wasm.min.js"></script><script src="detector.js"></script><script type="module" src="app.js"></script></body></html>

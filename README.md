@@ -1,10 +1,10 @@
 # RealityLens
 
-RealityLens detects objects and motion in live camera feeds and recorded videos. YOLO11n runs in your browser with ONNX Runtime Web, so your footage stays on your device.
+**RealityLens** is an AI-powered computer vision platform that detects objects and tracks motion in real time using YOLO11 and ONNX Runtime Web.
 
-Jump to motion highlights, save annotated snapshots, and compare frames side by side. You can also sync timestamped notes and favorites with Neon Postgres.
+Analyze videos, monitor live camera feeds, explore interactive motion graphs, and compare annotated frames with privacy-first, on-device processing and optional cloud synchronization powered by Neon PostgreSQL.
 
-[`computer-vision`](https://github.com/topics/computer-vision) [`object-detection`](https://github.com/topics/object-detection) [`motion-detection`](https://github.com/topics/motion-detection) [`video-analysis`](https://github.com/topics/video-analysis) [`yolo11`](https://github.com/topics/yolo11) [`onnxruntime-web`](https://github.com/topics/onnxruntime-web)
+[`computer-vision`](https://github.com/topics/computer-vision) [`object-detection`](https://github.com/topics/object-detection) [`motion-detection`](https://github.com/topics/motion-detection) [`video-analysis`](https://github.com/topics/video-analysis) [`yolo11`](https://github.com/topics/yolo11) [`onnxruntime-web`](https://github.com/topics/onnxruntime-web) [`real-time`](https://github.com/topics/real-time) [`webassembly`](https://github.com/topics/webassembly) [`postgresql`](https://github.com/topics/postgresql)
 
 [Try the live demo with six sample videos](https://realitylens-pocket-61bc.botanicalstoat1024.chatgpt.site/)
 

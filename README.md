@@ -38,9 +38,9 @@ npm test
 
 ## Cloud sync and deployment
 
-Cloud sync is optional. The app sends notes, stars, timestamps and opaque file identifiers to Neon when enabled. Media files stay on your device. The access key belongs to the browser profile. Export notes before clearing browser storage.
+Cloud sync is optional. The app sends notes, stars, timestamps and opaque file identifiers to the Render API for storage in Neon Postgres when enabled. Media files stay on your device. The access key belongs to the browser profile. Export notes before clearing browser storage.
 
-The live API runs on Neon Functions. The [backend guide](backend/README.md) covers setup, database migration and verification. The [Render Blueprint](render.yaml) points at the same API code in `backend/`. Keep database connection strings in server secrets.
+The [live API](https://realitylens-api-p8nk.onrender.com/healthz) runs on Render in Ohio. Its first request after inactivity can take about a minute. The [backend guide](backend/README.md) covers setup, database migration and verification. The [Render Blueprint](render.yaml) points at the same API code in `backend/`. Keep database connection strings in server secrets.
 
 ## Credits
 

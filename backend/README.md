@@ -4,21 +4,22 @@ Node 22+ web service for Render with a dedicated Neon Postgres database. The sta
 
 ## Running backend
 
-The RealityLens Neon project has the review table and role on its production and review-api-checks branches. The deployed reviews function uses index.mjs with the same handler and queries as the Render service. The browser talks directly to its HTTPS endpoint. The public endpoint is recorded in frontend/dist/cloud-config.js. The cloud key is per browser profile. Sync is off until enabled.
+The [RealityLens API](https://realitylens-api-p8nk.onrender.com/healthz) runs on Render in Ohio and uses the existing Neon production database. Render runs `server.js` from the `backend` directory. Deploy backend updates manually after testing. The [readiness check](https://realitylens-api-p8nk.onrender.com/readyz) verifies access to the review table.
 
-To rebuild the function package, run `npm ci` then `python3 package-function.py /tmp/reviews.zip`. Deploy that zip as the reviews function with the Node 24 runtime and APP_ORIGIN set to the exact frontend origin. Use the branch-specific review_app Neon connection string for the write-only REVIEW_DATABASE_URL secret. No credentials are packaged.
+The browser reads the API origin from `frontend/dist/cloud-config.js`. Keep the published Site's copy in sync with that file. Cloud sync is opt-in and uses a separate key per browser profile.
 
-## Moving to Render
-
-The live API currently runs on Neon Functions. A Render deployment can use the same production table. No data transfer or separate PostgreSQL instance is needed. Keep the current endpoint active until the new service passes verification.
-
+## Render setup and verification
 
 1. Use only the isolated Neon project **RealityLens** in AWS Ohio, database `realitylens`. For a new installation only, run `001_reviews.sql` on `review-api-checks` first. Create the `review_app` role with database-scoped read/write access. Use that role for runtime queries. Apply the same migration and role on `production` after testing.
 2. Connect this repository to Render and set the service root to `backend`. No database URL or browser access key belongs in source control.
-3. In the new Render **RealityLens** workspace use the [root Blueprint](../render.yaml), or create a free Ohio Node web service with `npm ci --omit=dev`, `npm start`, and health path `/healthz`. Set `DATABASE_URL` in Render using the production review_app connection string from Neon. Keep `APP_ORIGIN` equal to the exact HTTPS frontend origin in render.yaml with no trailing slash.
+3. In the Render **RealityLens** workspace use the [root Blueprint](../render.yaml), or create a free Ohio Node web service with `npm ci --omit=dev`, `npm start`, and health path `/healthz`. Set `DATABASE_URL` in Render using the production review_app connection string from Neon. Keep `APP_ORIGIN` equal to the exact HTTPS frontend origin in render.yaml with no trailing slash.
 4. Check `GET /healthz` for process health and `GET /readyz` for database and schema readiness. Verify the browser origin can preflight `/v1/reviews` with authorization and content-type. The service can take a minute to start after idling.
-5. In the frontend, set `apiOrigin` in dist/cloud-config.js to the verified HTTPS Render origin without a trailing slash. Run `node tests/probe-cloud.mjs https://example.onrender.com` from the frontend against the actual service URL to verify the API, then publish dist. An empty origin disables all sync calls and hides the control.
+5. In the frontend, set `apiOrigin` in dist/cloud-config.js to the verified HTTPS Render origin without a trailing slash. Run `node tests/probe-cloud.mjs https://realitylens-api-p8nk.onrender.com` from the frontend against the actual service URL to verify the API, then publish dist. An empty origin disables all sync calls and hides the control.
 6. Enable Cloud sync, add a note, wait for Synced, reload the page, and verify the restored note. For imported media reimport the original file with the same name, size and modification time.
+
+## Neon Functions fallback
+
+The optional Neon Functions adapter uses the same handler and production table. To rebuild it, run `npm ci` then `python3 package-function.py /tmp/reviews.zip`. Deploy the zip as the reviews function on Node 24 with the exact frontend origin in `APP_ORIGIN` and the branch-specific `review_app` connection in the `REVIEW_DATABASE_URL` secret. Test the endpoint before changing the frontend origin.
 
 ## Verification
 
